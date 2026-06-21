@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students Guide (ESTD - 2026)</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --cream:#FDFBF7;
+    --glass:rgba(255,255,255,0.65);
+    --glass-strong:rgba(255,255,255,0.85);
+    --border:rgba(255,255,255,0.5);
+    --blue:#3B82F6;
+    --red:#EF4444;
+    --yellow:#F5C518;
+    --text:#2b2b2b;
+    --muted:#6b6b6b;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;
+    background:var(--cream);
+    color:var(--text);
+    font-family:'Segoe UI',Roboto,-apple-system,BlinkMacSystemFont,sans-serif;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  body{position:relative;}
+
+  /* Glowing background shapes */
+  .bg-shape{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(80px);
+    opacity:0.35;
+    z-index:0;
+    pointer-events:none;
+  }
+  .shape-blue{width:380px;height:380px;background:var(--blue);top:-100px;left:-100px;}
+  .shape-red{width:320px;height:320px;background:var(--red);bottom:-80px;right:-80px;}
+  .shape-yellow{width:300px;height:300px;background:var(--yellow);top:40%;right:-120px;}
+  .shape-blue2{width:260px;height:260px;background:var(--blue);bottom:10%;left:-100px;opacity:0.25;}
+
+  .app-wrap{
+    position:relative;
+    z-index:1;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* Top bar */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(253,251,247,0.7);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .hamburger{
+    width:42px;height:42px;
+    border-radius:12px;
+    background:var(--glass);
+    border:1px solid var(--border);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-size:20px;
+    transition:transform .2s ease;
+  }
+  .hamburger:active{transform:scale(0.92);}
+  .topbar-title{
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:0.3px;
+  }
+  .topbar-spacer{width:42px;}
+
+  /* Pages */
+  .page{
+    display:none;
+    flex:1;
+    padding:20px 18px 60px;
+    animation:fadeIn .4s ease;
+    max-width:900px;
+    width:100%;
+    margin:0 auto;
+  }
+  .page.active{display:block;}
+  @keyframes fadeIn{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  /* Glass card */
+  .glass-card{
+    background:var(--glass);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.07);
+    padding:18px;
+  }
+
+  /* Home page */
+  .home-hero{
+    text-align:center;
+    margin-top:10px;
+  }
+  .tagore-img{
+    width:130px;height:130px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid rgba(255,255,255,0.8);
+    box-shadow:0 8px 24px rgba(0,0,0,0.12);
+    margin-bottom:14px;
+  }
+  .home-title{
+    font-size:30px;
+    font-weight:800;
+    margin:0;
+    background:linear-gradient(90deg,#3B82F6,#EF4444);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .home-subtitle{
+    color:var(--muted);
+    font-size:14px;
+    letter-spacing:2px;
+    margin-top:4px;
+    font-weight:600;
+  }
+  .bio-card{
+    margin-top:24px;
+    text-align:left;
+  }
+  .bio-name{
+    font-size:20px;
+    font-weight:700;
+    margin:0 0 2px;
+  }
+  .bio-cred{
+    color:var(--muted);
+    font-size:13px;
+    margin:0 0 12px;
+  }
+  .bio-text{
+    font-size:14.5px;
+    line-height:1.6;
+    color:#3a3a3a;
+  }
+  .lang-toggle{
+    margin-top:14px;
+    background:var(--glass-strong);
+    border:1px solid var(--border);
+    padding:8px 16px;
+    border-radius:30px;
+    cursor:pointer;
+    font-weight:600;
+    font-size:13px;
+    color:var(--text);
+    transition:all .2s ease;
+  }
+  .lang-toggle:active{transform:scale(0.95);}
+
+  .explore-row{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:12px;
+    margin-top:34px;
+  }
+  .explore-text{
+    font-weight:600;
+    color:var(--text);
+    font-size:14.5px;
+  }
+  .arrow-btn{
+    width:54px;height:54px;
+    border-radius:50%;
+    border:none;
+    background:linear-gradient(135deg,var(--blue),#60A5FA);
+    color:#fff;
+    font-size:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(59,130,246,0.4);
+    transition:transform .2s ease;
+    flex-shrink:0;
+  }
+  .arrow-btn:active{transform:scale(0.9);}
+
+  /* Selection grids */
+  .sel-header{
+    margin-bottom:18px;
+  }
+  .sel-header h2{
+    margin:0 0 4px;
+    font-size:24px;
+    font-weight:800;
+  }
+  .sel-header p{
+    margin:0;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:var(--muted);
+    text-decoration:none;
+    font-size:13px;
+    cursor:pointer;
+    margin-bottom:14px;
+    font-weight:600;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+  }
+  @media(min-width:600px){
+    .grid{grid-template-columns:repeat(3,1fr);}
+  }
+  .sel-card{
+    background:var(--glass);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:20px 14px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .2s ease, box-shadow .2s ease;
+    font-weight:700;
+    font-size:15px;
+  }
+  .sel-card:active{transform:scale(0.95);}
+  .sel-card.selected{
+    border:2px solid var(--blue);
+    box-shadow:0 6px 20px rgba(59,130,246,0.25);
+    background:rgba(59,130,246,0.12);
+  }
+  .sel-card .emoji{
+    font-size:28px;
+    display:block;
+    margin-bottom:8px;
+  }
+  .proceed-row{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:24px;
+  }
+
+  /* Dashboard */
+  .dash-header{
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .dash-header h2{
+    margin:0;
+    font-size:22px;
+    font-weight:800;
+  }
+  .dash-header p{
+    margin:4px 0 0;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .dash-section{
+    margin-bottom:26px;
+  }
+  .dash-section h3{
+    font-size:15px;
+    font-weight:700;
+    margin:0 0 10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:#444;
+  }
+  .item-card{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    border-radius:14px;
+    background:var(--glass);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--border);
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:transform .15s ease;
+  }
+  .item-card:active{transform:scale(0.98);}
+  .item-icon{
+    font-size:22px;
+    width:38px;height:38px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,0.6);
+    border-radius:10px;
+    flex-shrink:0;
+  }
+  .item-title{
+    font-weight:600;
+    font-size:14.5px;
+  }
+  .empty-msg{
+    color:var(--muted);
+    font-size:13px;
+    font-style:italic;
+    padding:10px 0;
+  }
+
+  /* Drawer */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.3);
+    backdrop-filter:blur(2px);
+    z-index:90;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s ease;
+  }
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .drawer{
+    position:fixed;
+    top:0;left:0;
+    height:100%;
+    width:78%;
+    max-width:300px;
+    background:rgba(255,255,255,0.85);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border-right:1px solid var(--border);
+    z-index:100;
+    transform:translateX(-105%);
+    transition:transform .35s cubic-bezier(.4,0,.2,1);
+    padding:24px 18px;
+    display:flex;
+    flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-title{
+    font-weight:800;
+    font-size:18px;
+    margin-bottom:24px;
+  }
+  .drawer-link{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 12px;
+    border-radius:12px;
+    font-weight:600;
+    font-size:15px;
+    color:var(--text);
+    cursor:pointer;
+    margin-bottom:6px;
+    transition:background .2s ease;
+  }
+  .drawer-link:active{background:rgba(0,0,0,0.05);}
+  .drawer-divider{
+    border:none;
+    border-top:1px solid rgba(0,0,0,0.1);
+    margin:14px 0;
+  }
+  .drawer-link.admin{
+    color:var(--red);
+  }
+  .drawer-close{
+    align-self:flex-end;
+    width:34px;height:34px;
+    border-radius:50%;
+    background:rgba(0,0,0,0.06);
+    border:none;
+    font-size:16px;
+    cursor:pointer;
+    margin-bottom:10px;
+  }
+
+  /* Generic page title row */
+  .page-title-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .page-title-row h2{
+    margin:0;
+    font-size:22px;
+    font-weight:800;
+  }
+
+  /* Personal Notes */
+  textarea.notes-area{
+    width:100%;
+    min-height:60vh;
+    padding:16px;
+    border-radius:16px;
+    border:1px solid var(--border);
+    background:var(--glass);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    font-size:15px;
+    font-family:inherit;
+    line-height:1.6;
+    resize:vertical;
+    color:var(--text);
+  }
+  .save-indicator{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:8px;
+    text-align:right;
+  }
+
+  /* Time Table */
+  .tt-wrap{
+    overflow-x:auto;
+    margin-bottom:14px;
+    border-radius:16px;
+  }
+  table.timetable{
+    border-collapse:collapse;
+    width:100%;
+    min-width:560px;
+    background:var(--glass);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-radius:16px;
+    overflow:hidden;
+  }
+  table.timetable th, table.timetable td{
+    border:1px solid rgba(0,0,0,0.08);
+    padding:0;
+    text-align:center;
+  }
+  table.timetable th{
+    background:rgba(59,130,246,0.12);
+    font-size:12.5px;
+    font-weight:700;
+    padding:10px 6px;
+  }
+  table.timetable td input{
+    width:100%;
+    border:none;
+    background:transparent;
+    padding:12px 6px;
+    font-size:13px;
+    text-align:center;
+    font-family:inherit;
+    color:var(--text);
+  }
+  table.timetable td input:focus{
+    outline:2px solid var(--blue);
+    outline-offset:-2px;
+    background:rgba(59,130,246,0.06);
+  }
+  .tt-day-label{
+    font-weight:700;
+    font-size:12.5px;
+    background:rgba(245,197,24,0.18) !important;
+  }
+  .tt-buttons{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:30px;
+  }
+  .btn{
+    padding:11px 18px;
+    border-radius:12px;
+    border:none;
+    font-weight:700;
+    font-size:13.5px;
+    cursor:pointer;
+    transition:transform .15s ease;
+  }
+  .btn:active{transform:scale(0.95);}
+  .btn-blue{background:linear-gradient(135deg,var(--blue),#60A5FA);color:#fff;}
+  .btn-yellow{background:linear-gradient(135deg,var(--yellow),#fbe089);color:#5c4400;}
+  .btn-red{background:linear-gradient(135deg,var(--red),#f87171);color:#fff;}
+  .btn-outline{background:var(--glass);border:1px solid var(--border);color:var(--text);}
+  .btn-full{width:100%;}
+
+  /* Forms */
+  .form-group{margin-bottom:16px;}
+  .form-group label{
+    display:block;
+    font-weight:700;
+    font-size:13px;
+    margin-bottom:6px;
+    color:#444;
+  }
+  .form-group select, .form-group input[type="text"], .form-group input[type="password"], .form-group input[type="file"]{
+    width:100%;
+    padding:12px 14px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,0.7);
+    font-size:14px;
+    font-family:inherit;
+    color:var(--text);
+  }
+  .form-group select:focus, .form-group input:focus{
+    outline:2px solid var(--blue);
+  }
+  .hint{
+    font-size:11.5px;
+    color:var(--muted);
+    margin-top:5px;
+  }
+
+  /* Admin */
+  .admin-locked{
+    text-align:center;
+    padding:60px 20px;
+  }
+  .vault-item{
+    padding:14px;
+    border-radius:14px;
+    background:var(--glass);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--border);
+    margin-bottom:10px;
+  }
+  .vault-item .vt-title{
+    font-weight:700;
+    font-size:14.5px;
+    margin-bottom:4px;
+  }
+  .vault-item .vt-meta{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .vault-item .vt-pass{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--red);
+    background:rgba(239,68,68,0.08);
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:8px;
+  }
+  .vault-item .vt-del{
+    float:right;
+    background:none;
+    border:none;
+    color:var(--red);
+    font-size:18px;
+    cursor:pointer;
+  }
+  .vault-item .vt-edit{
+    float:right;
+    background:none;
+    border:none;
+    color:var(--blue);
+    font-size:17px;
+    cursor:pointer;
+    margin-right:6px;
+  }
+  .vault-item .vt-edit-form{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px dashed rgba(0,0,0,0.15);
+    clear:both;
+  }
+  .vault-item .vt-edit-form .form-group{
+    margin-bottom:12px;
+  }
+  .vault-item .vt-edit-form select,
+  .vault-item .vt-edit-form input[type="text"]{
+    width:100%;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,0.7);
+    font-size:13.5px;
+    font-family:inherit;
+    color:var(--text);
+  }
+
+  /* Modal preview */
+  .preview-modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.92);
+    z-index:1000;
+    display:none;
+    flex-direction:column;
+  }
+  .preview-modal.show{display:flex;}
+  .preview-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    background:rgba(0,0,0,0.6);
+  }
+  .preview-bar span{
+    color:#fff;
+    font-weight:600;
+    font-size:14px;
+  }
+  .preview-close{
+    background:var(--red);
+    color:#fff;
+    border:none;
+    width:36px;height:36px;
+    border-radius:50%;
+    font-size:16px;
+    cursor:pointer;
+  }
+  .preview-body{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:auto;
+    padding:10px;
+  }
+  .preview-body iframe{
+    width:100%;
+    height:100%;
+    border:none;
+    background:#fff;
+    border-radius:8px;
+  }
+  .preview-body video{
+    max-width:100%;
+    max-height:100%;
+    border-radius:8px;
+  }
+  .preview-body img{
+    max-width:100%;
+    max-height:100%;
+    border-radius:8px;
+  }
+  .watermark-note{
+    color:rgba(255,255,255,0.5);
+    font-size:11px;
+    text-align:center;
+    padding:6px;
+  }
+
+  /* Toast */
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(100px);
+    background:rgba(30,30,30,0.92);
+    color:#fff;
+    padding:12px 22px;
+    border-radius:30px;
+    font-size:13.5px;
+    font-weight:600;
+    z-index:2000;
+    transition:transform .35s ease;
+    box-shadow:0 8px 24px rgba(0,0,0,0.3);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  .new-tt-block{
+    margin-top:10px;
+    margin-bottom:24px;
+    padding-top:18px;
+    border-top:1px dashed rgba(0,0,0,0.15);
+  }
+  .new-tt-block h4{
+    font-size:14px;
+    margin:0 0 10px;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-shape shape-blue"></div>
+<div class="bg-shape shape-red"></div>
+<div class="bg-shape shape-yellow"></div>
+<div class="bg-shape shape-blue2"></div>
+
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  <div class="drawer-title">📚 Menu</div>
+  <div class="drawer-link" onclick="navigate('notesPage'); closeDrawer();">📝 Personal Notes!</div>
+  <div class="drawer-link" onclick="navigate('timetablePage'); closeDrawer();">📅 Time Table!</div>
+  <hr class="drawer-divider">
+  <div class="drawer-link admin" onclick="goAdmin(); closeDrawer();">⚙️ Admin Room!</div>
+</div>
+
+<div class="app-wrap">
+  <div class="topbar">
+    <div class="hamburger" onclick="openDrawer()">☰</div>
+    <div class="topbar-title">Students Guide</div>
+    <div class="hamburger" id="homeBtn" onclick="goHome()" title="Go Home">🏠</div>
+  </div>
+
+  <div class="page active" id="homePage">
+    <div class="home-hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/d/d1/Rabindranath_Tagore.jpg" alt="Rabindranath Tagore" style="width: 100%; height: 240px; object-fit: cover; border-radius: 18px; border: 1px solid var(--border); margin-bottom: 15px; box-shadow: 0 8px 32px rgba(0,0,0,0.07);">
+      <h1 class="home-title">Students Guide</h1>
+      <div class="home-subtitle">ESTD - 2026</div>
+    </div>
+
+    <div class="glass-card bio-card">
+      <p class="bio-name">Ratan Chalak</p>
+      <p class="bio-cred">M.A. in History, B.Ed</p>
+      <p class="bio-text" id="bioText">
+        With years of dedication to teaching History, Geography, Economics, English and Bengali, Ratan Chalak has guided countless students toward academic excellence. Holding a Master's degree in History and a Bachelor's in Education, he believes in nurturing curiosity and critical thinking in every classroom. This portal is a step toward making quality study material accessible to all students, anytime and anywhere.
+      </p>
+      <button class="lang-toggle" onclick="toggleLang()">বাংলায় পড়ুন</button>
+    </div>
+
+    <div class="explore-row">
+      <div class="explore-text">Explore my resources</div>
+      <button class="arrow-btn" onclick="navigate('classPage')">→</button>
+    </div>
+  </div>
+
+  <div class="page" id="classPage">
+    <div class="sel-header">
+      <h2>Select Your Class</h2>
+      <p>Choose your class to continue</p>
+    </div>
+    <div class="grid" id="classGrid"></div>
+    <div class="proceed-row">
+      <button class="arrow-btn" onclick="proceedToSubject()">→</button>
+    </div>
+  </div>
+
+  <div class="page" id="subjectPage">
+    <div class="back-link" onclick="navigate('classPage')">← Back to Class</div>
+    <div class="sel-header">
+      <h2>Select Subject</h2>
+      <p>Choose a subject to view resources</p>
+    </div>
+    <div class="grid" id="subjectGrid"></div>
+    <div class="proceed-row">
+      <button class="arrow-btn" onclick="proceedToDashboard()">→</button>
+    </div>
+  </div>
+
+  <div class="page" id="dashboardPage">
+    <div class="back-link" onclick="navigate('subjectPage')">← Change Subject</div>
+    <div class="dash-header">
+      <h2 id="dashTitle">Class - Subject</h2>
+      <p>All your resources in one place</p>
+    </div>
+
+    <div class="dash-section">
+      <h3>📄 NOTES</h3>
+      <div id="notesList"></div>
+    </div>
+    <div class="dash-section">
+      <h3>📝 EXAMS</h3>
+      <div id="examsList"></div>
+    </div>
+    <div class="dash-section">
+      <h3>▶️ LECTURE</h3>
+      <div id="lectureList"></div>
+    </div>
+  </div>
+
+  <div class="page" id="notesPage">
+    <div class="page-title-row">
+      <h2>📝 Personal Notes</h2>
+    </div>
+    <textarea class="notes-area" id="personalNotesArea" placeholder="Write your personal notes here..." oninput="savePersonalNotes()"></textarea>
+    <div class="save-indicator" id="notesSaveIndicator">All changes saved</div>
+  </div>
+
+  <div class="page" id="timetablePage">
+    <div class="page-title-row">
+      <h2>📅 Time Table</h2>
+    </div>
+    <div id="timetableContainer"></div>
+    <div class="tt-buttons">
+      <button class="btn btn-yellow" onclick="addNewTimetable()">➕ Add New Timetable</button>
+    </div>
+  </div>
+
+  <div class="page" id="adminLockedPage">
+    <div class="admin-locked">
+      <div style="font-size:40px;">🔒</div>
+      <h2>Admin Access Required</h2>
+      <p style="color:var(--muted);">Please use the menu to enter the Admin Room.</p>
+      <button class="btn btn-blue" onclick="goAdmin()" style="margin-top:14px;">Try Again</button>
+    </div>
+  </div>
+
+  <div class="page" id="adminPage">
+    <div class="back-link" onclick="goHome()">← Back to Home</div>
+    <div class="page-title-row">
+      <h2>⚙️ Admin Room</h2>
+    </div>
+    <div class="glass-card">
+      <div class="form-group">
+        <label>Select Class</label>
+        <select id="adminClass">
+          <option>Class 5</option><option>Class 6</option><option>Class 7</option>
+          <option>Class 8</option><option>Class 9</option><option>Class 10</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Select Subject</label>
+        <select id="adminSubject">
+          <option>History</option><option>Geography</option><option>Economics</option>
+          <option>English</option><option>Bengali</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Select Type</label>
+        <select id="adminType">
+          <option value="note">📄 Note</option>
+          <option value="exam">📝 Exam</option>
+          <option value="lecture">▶️ Lecture</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" id="adminTitle" placeholder="e.g. Chapter 3 - The Mughal Empire">
+      </div>
+      <div class="form-group">
+        <label>Upload Method</label>
+        <select id="adminMethod" onchange="toggleUploadMethod()">
+          <option value="file">📁 Upload File (Max 50MB)</option>
+          <option value="link">🔗 Paste Video Link (YouTube, unlisted)</option>
+        </select>
+      </div>
+      <div class="form-group" id="fileMethodGroup">
+        <label>Upload File</label>
+        <input type="file" id="adminFile">
+        <div class="hint">Supports PDF, image, and MP4 video files. Max 50MB.</div>
+      </div>
+      <div class="form-group" id="linkMethodGroup" style="display:none;">
+        <label>Video Link (YouTube)</label>
+        <input type="text" id="adminLink" placeholder="https://youtube.com/watch?v=...">
+        <div class="hint">Best for lecture videos — paste an unlisted YouTube link instead of uploading the raw file.</div>
+      </div>
+      <div class="form-group">
+        <label>Set Access Password</label>
+        <input type="text" id="adminPassword" placeholder="Unique password for this file">
+      </div>
+      <button class="btn btn-blue btn-full" id="uploadBtn" onclick="uploadFile()">⬆️ Upload File</button>
+      <div class="hint" id="uploadStatus" style="text-align:center;margin-top:8px;"></div>
+    </div>
+
+    <button class="btn btn-outline btn-full" style="margin-top:18px;" onclick="navigate('vaultPage')">🗄️ Saved Files Vault</button>
+  </div>
+
+  <div class="page" id="vaultPage">
+    <div class="back-link" onclick="navigate('adminPage')">← Back to Admin Room</div>
+    <div class="page-title-row">
+      <h2>🗄️ Saved Files Vault</h2>
+    </div>
+    <div id="vaultList"></div>
+  </div>
+
+</div>
+
+<div class="preview-modal" id="previewModal" oncontextmenu="return false;">
+  <div class="preview-bar">
+    <span id="previewTitle">Preview</span>
+    <button class="preview-close" onclick="closePreview()">✕</button>
+  </div>
+  <div class="preview-body" id="previewBody"></div>
+  <div class="watermark-note">🔒 Secure in-app preview — downloading is disabled</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== DATA / STATE ===================== */
+const CLASSES = ["Class 5","Class 6","Class 7","Class 8","Class 9","Class 10"];
+const SUBJECTS = ["History","Geography","Economics","English","Bengali"];
+const ADMIN_PASSWORD = "@dmi! ratan";
+let currentVaultItems = []; // cache of vault items, used by the inline edit form
+const CONTACT_NOTE = "*If you want the password then call Sir +91XXXXXXXXXX*";
+
+/* ===================== SUPABASE CONFIG ===================== */
+const SUPABASE_URL = "https://dmxgxacvdggxenlkmidm.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRteGd4YWN2ZGdneGVubGttaWRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5MjI4NTMsImV4cCI6MjA5NzQ5ODg1M30.1R17ozooP-IqLDFyx55S1wVN-WNXolpTLw9WT3iJ40A";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const UPLOADS_TABLE = "uploads";
+const STORAGE_BUCKET = "study-files";
+
+let state = {
+  selectedClass: null,
+  selectedSubject: null
+};
+
+const BIO_EN = `With years of dedication to teaching History, Geography, Economics, English and Bengali, Ratan Chalak has guided countless students toward academic excellence. Holding a Master's degree in History and a Bachelor's in Education, he believes in nurturing curiosity and critical thinking in every classroom. This portal is a step toward making quality study material accessible to all students, anytime and anywhere.`;
+const BIO_BN = `ইতিহাস, ভূগোল, অর্থনীতি, ইংরেজি ও বাংলা পড়ানোর ক্ষেত্রে বছরের পর বছর নিষ্ঠার সাথে কাজ করে রতন চালক অসংখ্য ছাত্রছাত্রীকে শিক্ষাগত উৎকর্ষতার পথে পরিচালিত করেছেন। ইতিহাসে স্নাতকোত্তর ও শিক্ষায় স্নাতক ডিগ্রিধারী তিনি প্রতিটি ক্লাসরুমে কৌতূহল ও সমালোচনামূলক চিন্তাভাবনার বিকাশে বিশ্বাসী। এই পোর্টালটি সকল ছাত্রছাত্রীর জন্য, যেকোনো সময়, যেকোনো স্থান থেকে মানসম্পন্ন পাঠ্য উপকরণ সহজলভ্য করার একটি প্রয়াস।`;
+let bioIsEnglish = true;
+
+/* ===================== INIT ===================== */
+document.addEventListener('DOMContentLoaded', () => {
+  buildClassGrid();
+  buildSubjectGrid();
+  loadPersonalNotes();
+  renderTimetables();
+  const homeBtn = document.getElementById('homeBtn');
+  if(homeBtn) homeBtn.style.visibility = 'hidden';
+});
+
+/* ===================== NAVIGATION ===================== */
+function navigate(pageId){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(pageId);
+  target.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  const homeBtn = document.getElementById('homeBtn');
+  if(homeBtn) homeBtn.style.visibility = (pageId === 'homePage') ? 'hidden' : 'visible';
+
+  if(pageId === 'homePage'){
+    // clear class/subject state when returning home
+    state.selectedClass = null;
+    state.selectedSubject = null;
+    buildClassGrid();
+    buildSubjectGrid();
+  }
+  if(pageId === 'dashboardPage'){
+    renderDashboard();
+  }
+  if(pageId === 'vaultPage'){
+    renderVault();
+  }
+}
+
+function goHome(){
+  navigate('homePage');
+}
+
+/* Drawer */
+function openDrawer(){
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* Admin gate */
+function goAdmin(){
+  const pass = prompt("Enter Admin Master Password:");
+  if(pass === null) return;
+  if(pass === ADMIN_PASSWORD){
+    navigate('adminPage');
+  } else {
+    showToast("❌ Incorrect password");
+    navigate('adminLockedPage');
+  }
+}
+
+/* ===================== TOAST ===================== */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ===================== BIO TOGGLE ===================== */
+function toggleLang(){
+  bioIsEnglish = !bioIsEnglish;
+  document.getElementById('bioText').textContent = bioIsEnglish ? BIO_EN : BIO_BN;
+  document.querySelector('.lang-toggle').textContent = bioIsEnglish ? "বাংলায় পড়ুন" : "Read in English";
+}
+
+/* ===================== CLASS / SUBJECT GRIDS ===================== */
+function buildClassGrid(){
+  const grid = document.getElementById('classGrid');
+  grid.innerHTML = '';
+  CLASSES.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'sel-card' + (state.selectedClass === c ? ' selected' : '');
+    div.innerHTML = `<span class="emoji">🎓</span>${c}`;
+    div.onclick = () => {
+      state.selectedClass = c;
+      buildClassGrid();
+    };
+    grid.appendChild(div);
+  });
+}
+
+function buildSubjectGrid(){
+  const grid = document.getElementById('subjectGrid');
+  grid.innerHTML = '';
+  const icons = {History:"🏛️", Geography:"🌍", Economics:"💰", English:"🔤", Bengali:"✒️"};
+  SUBJECTS.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'sel-card' + (state.selectedSubject === s ? ' selected' : '');
+    div.innerHTML = `<span class="emoji">${icons[s]}</span>${s}`;
+    div.onclick = () => {
+      state.selectedSubject = s;
+      buildSubjectGrid();
+    };
+    grid.appendChild(div);
+  });
+}
+
+function proceedToSubject(){
+  if(!state.selectedClass){
+    showToast("⚠️ Please select a class first");
+    return;
+  }
+  navigate('subjectPage');
+}
+
+function proceedToDashboard(){
+  if(!state.selectedSubject){
+    showToast("⚠️ Please select a subject first");
+    return;
+  }
+  navigate('dashboardPage');
+}
+
+/* ===================== DASHBOARD (Supabase-backed, secure) ===================== */
+const PUBLIC_VIEW = "public_uploads";
+
+async function getUploads(){
+  const { data, error } = await supabaseClient
+    .from(PUBLIC_VIEW)
+    .select('*')
+    .order('created_at', { ascending: false });
+  if(error){
+    console.error(error);
+    showToast("❌ Could not load files: " + error.message);
+    return [];
+  }
+  return data || [];
+}
+
+async function renderDashboard(){
+  document.getElementById('dashTitle').textContent = `${state.selectedClass || ''} — ${state.selectedSubject || ''}`;
+
+  document.getElementById('notesList').innerHTML = `<div class="empty-msg">Loading...</div>`;
+  document.getElementById('examsList').innerHTML = `<div class="empty-msg">Loading...</div>`;
+  document.getElementById('lectureList').innerHTML = `<div class="empty-msg">Loading...</div>`;
+
+  const allUploads = await getUploads();
+  const uploads = allUploads.filter(u => u.cls === state.selectedClass && u.subject === state.selectedSubject);
+
+  const notes = uploads.filter(u => u.type === 'note');
+  const exams = uploads.filter(u => u.type === 'exam');
+  const lectures = uploads.filter(u => u.type === 'lecture');
+
+  renderItemList('notesList', notes, '📄');
+  renderItemList('examsList', exams, '📝');
+  renderItemList('lectureList', lectures, '▶️');
+}
+
+function renderItemList(containerId, items, icon){
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  if(items.length === 0){
+    container.innerHTML = `<div class="empty-msg">No items uploaded yet.</div>`;
+    return;
+  }
+  items.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `<div class="item-icon">${icon}</div><div class="item-title">${escapeHtml(item.title)}</div>`;
+    card.onclick = () => requestAccess(item);
+    container.appendChild(card);
+  });
+}
+
+async function requestAccess(item){
+  const pass = prompt(`Enter password to access "${item.title}"\n\n${CONTACT_NOTE}`);
+  if(pass === null) return;
+
+  // Password is verified server-side via RPC — the real password never
+  // reaches this browser, only a yes/no result with the file info.
+  const { data, error } = await supabaseClient.rpc('check_file_access', {
+    file_id: item.id,
+    attempt: pass
+  });
+
+  if(error){
+    console.error(error);
+    showToast("❌ Could not verify password");
+    return;
+  }
+
+  if(!data || data.length === 0){
+    showToast("❌ Incorrect password");
+    return;
+  }
+
+  const unlocked = data[0]; // { file_url, mime_type }
+  openPreview({
+    title: item.title,
+    type: item.type,
+    file_url: unlocked.file_url,
+    mime_type: unlocked.mime_type
+  });
+}
+
+/* ===================== PREVIEW MODAL ===================== */
+function getYouTubeEmbedUrl(url){
+  let videoId = null;
+  const watchMatch = url.match(/[?&]v=([^&]+)/);
+  const shortMatch = url.match(/youtu\.be\/([^?&]+)/);
+  const embedMatch = url.match(/youtube\.com\/embed\/([^?&]+)/);
+  if(watchMatch) videoId = watchMatch[1];
+  else if(shortMatch) videoId = shortMatch[1];
+  else if(embedMatch) videoId = embedMatch[1];
+  if(!videoId) return null;
+  return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`;
+}
+
+function openPreview(item){
+  const modal = document.getElementById('previewModal');
+  const body = document.getElementById('previewBody');
+  document.getElementById('previewTitle').textContent = item.title;
+  body.innerHTML = '';
+
+  // Case 1: YouTube / external video link
+  if(item.type === 'lecture' && item.file_url && (item.file_url.includes('youtube.com') || item.file_url.includes('youtu.be'))){
+    const embedUrl = getYouTubeEmbedUrl(item.file_url);
+    if(embedUrl){
+      const iframe = document.createElement('iframe');
+      iframe.src = embedUrl;
+      iframe.setAttribute('allow', 'autoplay; encrypted-media');
+      iframe.setAttribute('allowfullscreen', 'true');
+      iframe.oncontextmenu = () => false;
+      body.appendChild(iframe);
+      modal.classList.add('show');
+      return;
+    }
+  }
+
+  // Case 2: file hosted on Supabase Storage
+  const mime = item.mime_type || '';
+
+  if(mime.startsWith('video/')){
+    const video = document.createElement('video');
+    video.src = item.file_url;
+    video.controls = true;
+    video.setAttribute('controlsList', 'nodownload noremoteplayback');
+    video.oncontextmenu = () => false;
+    video.disablePictureInPicture = true;
+    video.autoplay = false;
+    body.appendChild(video);
+  } else if(mime.startsWith('image/')){
+    const img = document.createElement('img');
+    img.src = item.file_url;
+    img.oncontextmenu = () => false;
+    img.draggable = false;
+    body.appendChild(img);
+  } else {
+    // PDF or other - use iframe
+    const iframe = document.createElement('iframe');
+    iframe.src = item.file_url;
+    iframe.oncontextmenu = () => false;
+    body.appendChild(iframe);
+  }
+
+  modal.classList.add('show');
+}
+
+function closePreview(){
+  document.getElementById('previewModal').classList.remove('show');
+  document.getElementById('previewBody').innerHTML = '';
+}
+
+/* ===================== PERSONAL NOTES ===================== */
+function loadPersonalNotes(){
+  const saved = localStorage.getItem('sg_personal_notes') || '';
+  document.getElementById('personalNotesArea').value = saved;
+}
+
+let notesSaveTimer;
+function savePersonalNotes(){
+  const val = document.getElementById('personalNotesArea').value;
+  localStorage.setItem('sg_personal_notes', val);
+  const indicator = document.getElementById('notesSaveIndicator');
+  indicator.textContent = "Saving...";
+  clearTimeout(notesSaveTimer);
+  notesSaveTimer = setTimeout(() => {
+    indicator.textContent = "All changes saved";
+  }, 500);
+}
+
+/* ===================== TIME TABLE ===================== */
+const DEFAULT_DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const DEFAULT_PERIODS = 5;
+
+function getTimetables(){
+  const saved = localStorage.getItem('sg_timetables');
+  if(saved) return JSON.parse(saved);
+  // initialize with one default timetable
+  const initial = [createBlankTimetable(DEFAULT_PERIODS)];
+  localStorage.setItem('sg_timetables', JSON.stringify(initial));
+  return initial;
+}
+
+function saveTimetables(tts){
+  localStorage.setItem('sg_timetables', JSON.stringify(tts));
+}
+
+function createBlankTimetable(periodCount){
+  const grid = {};
+  DEFAULT_DAYS.forEach(day => {
+    grid[day] = new Array(periodCount).fill('');
+  });
+  return { periods: periodCount, grid: grid };
+}
+
+function renderTimetables(){
+  const container = document.getElementById('timetableContainer');
+  container.innerHTML = '';
+  const tts = getTimetables();
+
+  tts.forEach((tt, idx) => {
+    const wrapDiv = document.createElement('div');
+    if(idx > 0){
+      wrapDiv.className = 'new-tt-block';
+      wrapDiv.innerHTML = `<h4>📋 Timetable ${idx+1}</h4>`;
+    }
+
+    const ttWrap = document.createElement('div');
+    ttWrap.className = 'tt-wrap';
+
+    const table = document.createElement('table');
+    table.className = 'timetable';
+
+    // header row
+    let thead = '<tr><th>Day</th>';
+    for(let p=0;p<tt.periods;p++){
+      thead += `<th>Period ${p+1}</th>`;
+    }
+    thead += '</tr>';
+    table.innerHTML = thead;
+
+    // body rows
+    DEFAULT_DAYS.forEach(day => {
+      const tr = document.createElement('tr');
+      const dayTd = document.createElement('td');
+      dayTd.className = 'tt-day-label';
+      dayTd.textContent = day;
+      tr.appendChild(dayTd);
+
+      for(let p=0;p<tt.periods;p++){
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = (tt.grid[day] && tt.grid[day][p]) ? tt.grid[day][p] : '';
+        input.placeholder = '—';
+        input.oninput = () => {
+          const allTts = getTimetables();
+          if(!allTts[idx].grid[day]) allTts[idx].grid[day] = new Array(tt.periods).fill('');
+          allTts[idx].grid[day][p] = input.value;
+          saveTimetables(allTts);
+        };
+        td.appendChild(input);
+        tr.appendChild(td);
+      }
+      table.appendChild(tr);
+    });
+
+    ttWrap.appendChild(table);
+    wrapDiv.appendChild(ttWrap);
+
+    // Each timetable gets its own "add period" button so any table can be extended
+    const colBtnRow = document.createElement('div');
+    colBtnRow.style.marginTop = '10px';
+    colBtnRow.style.marginBottom = '8px';
+    const colBtn = document.createElement('button');
+    colBtn.className = 'btn btn-blue';
+    colBtn.textContent = '➕ Add Period Column';
+    colBtn.onclick = () => addPeriodColumn(idx);
+    colBtnRow.appendChild(colBtn);
+    wrapDiv.appendChild(colBtnRow);
+
+    container.appendChild(wrapDiv);
+  });
+}
+
+function addPeriodColumn(idx){
+  const tts = getTimetables();
+  if(idx === undefined || idx === null || !tts[idx]){
+    idx = tts.length - 1; // fallback: last table
+  }
+  tts[idx].periods += 1;
+  DEFAULT_DAYS.forEach(day => {
+    if(!tts[idx].grid[day]) tts[idx].grid[day] = [];
+    tts[idx].grid[day].push('');
+  });
+  saveTimetables(tts);
+  renderTimetables();
+  showToast("➕ New period column added");
+}
+
+function addNewTimetable(){
+  const tts = getTimetables();
+  tts.push(createBlankTimetable(DEFAULT_PERIODS));
+  saveTimetables(tts);
+  renderTimetables();
+  showToast("➕ New timetable added");
+}
+
+/* ===================== ADMIN UPLOAD ===================== */
+function toggleUploadMethod(){
+  const method = document.getElementById('adminMethod').value;
+  document.getElementById('fileMethodGroup').style.display = method === 'file' ? 'block' : 'none';
+  document.getElementById('linkMethodGroup').style.display = method === 'link' ? 'block' : 'none';
+}
+
+async function uploadFile(){
+  const cls = document.getElementById('adminClass').value;
+  const subject = document.getElementById('adminSubject').value;
+  const type = document.getElementById('adminType').value;
+  const title = document.getElementById('adminTitle').value.trim();
+  const password = document.getElementById('adminPassword').value.trim();
+  const method = document.getElementById('adminMethod').value;
+  const uploadBtn = document.getElementById('uploadBtn');
+  const statusEl = document.getElementById('uploadStatus');
+
+  if(!title){ showToast("⚠️ Please enter a title"); return; }
+  if(!password){ showToast("⚠️ Please set an access password"); return; }
+
+  if(method === 'link'){
+    const link = document.getElementById('adminLink').value.trim();
+    if(!link){ showToast("⚠️ Please paste a video link"); return; }
+
+    uploadBtn.disabled = true;
+    statusEl.textContent = "Saving link...";
+
+    const { error } = await supabaseClient.from(UPLOADS_TABLE).insert({
+      cls: cls,
+      subject: subject,
+      type: type,
+      title: title,
+      password: password,
+      file_name: null,
+      file_url: link,
+      mime_type: 'video/youtube'
+    });
+
+    uploadBtn.disabled = false;
+    statusEl.textContent = "";
+
+    if(error){
+      showToast("❌ Upload failed: " + error.message);
+      return;
+    }
+    showToast("✅ Video link saved successfully");
+    document.getElementById('adminTitle').value = '';
+    document.getElementById('adminPassword').value = '';
+    document.getElementById('adminLink').value = '';
+    return;
+  }
+
+  // method === 'file'
+  const fileInput = document.getElementById('adminFile');
+  if(!fileInput.files || fileInput.files.length === 0){
+    showToast("⚠️ Please select a file");
+    return;
+  }
+  const file = fileInput.files[0];
+  if(file.size > 50 * 1024 * 1024){
+    showToast("❌ File exceeds 50MB limit. Use a video link instead for large lectures.");
+    return;
+  }
+
+  uploadBtn.disabled = true;
+  statusEl.textContent = "Uploading... please wait";
+
+  try{
+    const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+    const path = `${Date.now()}_${safeName}`;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from(STORAGE_BUCKET)
+      .upload(path, file, { cacheControl: '3600', upsert: false });
+
+    if(uploadError){
+      throw uploadError;
+    }
+
+    const { data: publicUrlData } = supabaseClient
+      .storage
+      .from(STORAGE_BUCKET)
+      .getPublicUrl(path);
+
+    const fileUrl = publicUrlData.publicUrl;
+
+    const { error: insertError } = await supabaseClient.from(UPLOADS_TABLE).insert({
+      cls: cls,
+      subject: subject,
+      type: type,
+      title: title,
+      password: password,
+      file_name: file.name,
+      file_url: fileUrl,
+      mime_type: file.type
+    });
+
+    if(insertError){
+      throw insertError;
+    }
+
+    showToast("✅ File uploaded successfully");
+    document.getElementById('adminTitle').value = '';
+    document.getElementById('adminPassword').value = '';
+    fileInput.value = '';
+  } catch(err){
+    console.error(err);
+    showToast("❌ Upload failed: " + (err.message || err));
+  } finally {
+    uploadBtn.disabled = false;
+    statusEl.textContent = "";
+  }
+}
+
+/* ===================== ADMIN VAULT ===================== */
+async function getUploadsForAdmin(){
+  const { data, error } = await supabaseClient.rpc('admin_get_uploads', {
+    admin_pass: ADMIN_PASSWORD
+  });
+  if(error){
+    console.error(error);
+    showToast("❌ Could not load vault: " + error.message);
+    return [];
+  }
+  return data || [];
+}
+
+async function renderVault(){
+  const container = document.getElementById('vaultList');
+  container.innerHTML = `<div class="empty-msg">Loading...</div>`;
+
+  const uploads = await getUploadsForAdmin();
+  currentVaultItems = uploads;
+  container.innerHTML = '';
+
+  if(uploads.length === 0){
+    container.innerHTML = `<div class="empty-msg">No files uploaded yet.</div>`;
+    return;
+  }
+
+  const typeIcons = {note:'📄', exam:'📝', lecture:'▶️'};
+
+  uploads.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'vault-item';
+    div.id = `vault-item-${item.id}`;
+    const sourceLabel = item.mime_type === 'video/youtube' ? 'YouTube link' : (item.file_name || '');
+    div.innerHTML = `
+      <button class="vt-del" onclick="deleteUpload('${item.id}', '${item.file_name ? item.file_url : ''}')">🗑️</button>
+      <button class="vt-edit" onclick="toggleEditForm('${item.id}')">✏️</button>
+      <div class="vt-title">${typeIcons[item.type] || '📁'} ${escapeHtml(item.title)}</div>
+      <div class="vt-meta">${escapeHtml(item.cls)} • ${escapeHtml(item.subject)} • ${escapeHtml(item.type)} • ${escapeHtml(sourceLabel)}</div>
+      <span class="vt-pass">🔑 ${escapeHtml(item.password)}</span>
+      <div class="vt-edit-form" id="edit-form-${item.id}" style="display:none;"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function toggleEditForm(id){
+  const formDiv = document.getElementById(`edit-form-${id}`);
+  if(!formDiv) return;
+
+  // If already open, close it
+  if(formDiv.style.display === 'block'){
+    formDiv.style.display = 'none';
+    formDiv.innerHTML = '';
+    return;
+  }
+
+  // Find the item's current data from the last loaded list
+  const item = currentVaultItems.find(u => u.id === id);
+  if(!item) return;
+
+  formDiv.innerHTML = `
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="edit-title-${id}" value="${escapeHtml(item.title)}">
+    </div>
+    <div class="form-group">
+      <label>Class</label>
+      <select id="edit-cls-${id}">
+        ${CLASSES.map(c => `<option ${c === item.cls ? 'selected' : ''}>${c}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Subject</label>
+      <select id="edit-subject-${id}">
+        ${SUBJECTS.map(s => `<option ${s === item.subject ? 'selected' : ''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Type</label>
+      <select id="edit-type-${id}">
+        <option value="note" ${item.type==='note'?'selected':''}>📄 Note</option>
+        <option value="exam" ${item.type==='exam'?'selected':''}>📝 Exam</option>
+        <option value="lecture" ${item.type==='lecture'?'selected':''}>▶️ Lecture</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Access Password</label>
+      <input type="text" id="edit-password-${id}" value="${escapeHtml(item.password)}">
+    </div>
+    <button class="btn btn-blue btn-full" onclick="saveEdit('${id}')">💾 Save Changes</button>
+  `;
+  formDiv.style.display = 'block';
+}
+
+async function saveEdit(id){
+  const title = document.getElementById(`edit-title-${id}`).value.trim();
+  const cls = document.getElementById(`edit-cls-${id}`).value;
+  const subject = document.getElementById(`edit-subject-${id}`).value;
+  const type = document.getElementById(`edit-type-${id}`).value;
+  const password = document.getElementById(`edit-password-${id}`).value.trim();
+
+  if(!title){ showToast("⚠️ Title can't be empty"); return; }
+  if(!password){ showToast("⚠️ Password can't be empty"); return; }
+
+  const { error } = await supabaseClient.rpc('admin_update_upload', {
+    admin_pass: ADMIN_PASSWORD,
+    target_id: id,
+    new_title: title,
+    new_cls: cls,
+    new_subject: subject,
+    new_type: type,
+    new_password: password
+  });
+
+  if(error){
+    console.error(error);
+    showToast("❌ Update failed: " + error.message);
+    return;
+  }
+
+  showToast("✅ File updated");
+  renderVault();
+}
+
+async function deleteUpload(id, fileUrl){
+  if(!confirm("Delete this file permanently?")) return;
+
+  // If it was a real uploaded file (not a YouTube link), remove it from Storage too
+  if(fileUrl){
+    try{
+      const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+      const idx = fileUrl.indexOf(marker);
+      if(idx !== -1){
+        const path = fileUrl.substring(idx + marker.length);
+        await supabaseClient.storage.from(STORAGE_BUCKET).remove([path]);
+      }
+    } catch(e){
+      console.error("Storage cleanup failed:", e);
+    }
+  }
+
+  /* * ====================================================================
+   * SERVER-SIDE FIX REQUIRED FOR RLS:
+   * Go to Supabase -> SQL Editor -> New Query, paste this, and hit RUN:
+   * * create or replace function admin_delete_upload(admin_pass text, target_id text)
+   * returns void as $$
+   * begin
+   * if admin_pass = '@dmi! ratan' then
+   * delete from public.uploads where id::text = target_id;
+   * else
+   * raise exception 'Unauthorized';
+   * end if;
+   * end;
+   * $$ language plpgsql security definer;
+   * ====================================================================
+   */
+  const { error } = await supabaseClient.rpc('admin_delete_upload', {
+    admin_pass: ADMIN_PASSWORD,
+    target_id: id
+  });
+  
+  if(error){
+    showToast("❌ Delete failed: " + error.message);
+    return;
+  }
+  
+  renderVault();
+  showToast("🗑️ File deleted");
+}
+
+/* ===================== UTILS ===================== */
+function escapeHtml(str){
+  if(!str) return '';
+  return str.replace(/[&<>"']/g, function(m){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];
+  });
+}
+
+/* Disable context menu globally on preview modal area (extra safety) */
+document.addEventListener('contextmenu', function(e){
+  if(document.getElementById('previewModal').classList.contains('show')){
+    e.preventDefault();
+  }
+});
+</script>
+</body>
+</html>
